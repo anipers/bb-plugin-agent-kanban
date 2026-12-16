@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-agent-kanban",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Kanban board of your bb threads: agents move their own card from Backlog to Done as the work moves.",
   "keywords": [
     "bb-plugin",
@@ -37,6 +37,10 @@
     "category": "thread-management",
     "secondaryCategories": [
       "tasks-and-workflows"
+    ],
+    "screenshots": [
+      "./screenshots/board-dark.png",
+      "./screenshots/board-light.png"
     ]
   },
   "dependencies": {

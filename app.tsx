@@ -74,11 +74,13 @@ function Card({ thread }: { thread: PluginSidebarThread }) {
     >
       <div className="line-clamp-3 break-words">{thread.displayTitle}</div>
       <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-        {busy ? <span className="size-1.5 animate-pulse rounded-full bg-primary" /> : null}
-        <time dateTime={new Date(thread.updatedAt).toISOString()}>
+        {busy ? <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-primary" /> : null}
+        <time className="shrink-0 whitespace-nowrap" dateTime={new Date(thread.updatedAt).toISOString()}>
           {dateFormat.format(thread.updatedAt)}
         </time>
-        {busy || thread.indicatorLabel ? <span>· {thread.indicatorLabel ?? "Working"}</span> : null}
+        {busy || thread.indicatorLabel ? (
+          <span className="min-w-0 truncate">· {thread.indicatorLabel ?? "Working"}</span>
+        ) : null}
       </div>
     </a>
   );
