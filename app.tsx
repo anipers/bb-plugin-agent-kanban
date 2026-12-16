@@ -1,4 +1,4 @@
-// bb-plugin-kanban — frontend. A "Board" page in the sidebar: one card per
+// bb-plugin-agent-kanban — frontend. A "Board" page in the sidebar: one card per
 // active thread of the chosen project, in the column stored in this plugin's
 // thread metadata (no metadata = Backlog). Drag a card to move it; click it
 // to open the thread. Agent moves arrive over realtime.
@@ -190,7 +190,7 @@ export default definePluginApp((app) => {
   app.slots.navPanel({
     id: "board",
     title: "Board",
-    icon: "kanban/board",
+    icon: "agent-kanban/board",
     path: "board",
     component: Board,
   });

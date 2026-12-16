@@ -1,8 +1,8 @@
-// bb-plugin-kanban — backend. A card's column lives in this plugin's metadata
+// bb-plugin-agent-kanban — backend. A card's column lives in this plugin's metadata
 // namespace on the thread itself ({ column }), so the board needs no storage
-// of its own. Agents move cards with the `kanban_move` tool or, in sessions
-// started before the plugin, with `bb kanban move`. Rules for which column
-// fits are in skills/kanban/SKILL.md. Every move publishes a realtime signal.
+// of its own. Agents move cards with the `agent_kanban_move` tool or, in sessions
+// started before the plugin, with `bb agent-kanban move`. Rules for which column
+// fits are in skills/agent-kanban/SKILL.md. Every move publishes a realtime signal.
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { PluginCliError, cliCommand, defineCli, defineRpcContract } from "@get-bb/plugin-sdk";
 import { z } from "zod";
@@ -54,11 +54,11 @@ export default async function plugin(bb: BbPluginApi) {
   }
 
   bb.agents.registerTool({
-    name: "kanban_move",
+    name: "agent_kanban_move",
     description:
       "Move a thread's card on the Kanban board to another column. Defaults to your own thread.",
     instructions:
-      "Every thread is a card on the Kanban board. Keep your own card current with kanban_move, following the kanban skill: once per change of state, not on every turn.",
+      "Every thread is a card on the Kanban board. Keep your own card current with agent_kanban_move, following the agent-kanban skill: once per change of state, not on every turn.",
     presentation: {
       label: { pending: "Moving Kanban card", completed: "Moved Kanban card" },
     },
@@ -72,11 +72,11 @@ export default async function plugin(bb: BbPluginApi) {
   });
 
   // ponytail: tool on for every thread; gate by project here if a project wants no board.
-  bb.agents.configure(() => ({ tools: ["kanban_move"], skills: ["kanban"] }));
+  bb.agents.configure(() => ({ tools: ["agent_kanban_move"], skills: ["agent-kanban"] }));
 
   bb.cli.register(
     defineCli({
-      name: "kanban",
+      name: "agent-kanban",
       summary: "Move thread cards on the Kanban board",
       commands: {
         board: cliCommand({

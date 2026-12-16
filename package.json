@@ -1,5 +1,5 @@
 {
-  "name": "bb-plugin-kanban",
+  "name": "bb-plugin-agent-kanban",
   "version": "0.1.0",
   "description": "Kanban board of your bb threads: agents move their own card from Backlog to Done as the work moves.",
   "keywords": [
@@ -14,7 +14,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anipers/bb-plugin-kanban.git"
+    "url": "git+https://github.com/anipers/bb-plugin-agent-kanban.git"
   },
   "type": "module",
   "engines": {
@@ -22,7 +22,7 @@
     "bbPluginSdk": ">=0.6.132"
   },
   "bb": {
-    "name": "Kanban",
+    "name": "Agent Kanban",
     "description": "See every thread as a card in Backlog, In progress, Review or Done, while agents move their own card as the work moves.",
     "branding": {
       "icon": "./assets/icon.svg",

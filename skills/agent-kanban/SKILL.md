@@ -1,6 +1,6 @@
 ---
-name: kanban
-description: Decide which Kanban column a thread's card belongs in (Backlog, In progress, Review, Done) and move it with kanban_move or `bb kanban move`. Use whenever your task changes state, at the end of a turn that finished, blocked or handed work back to the user, and when asked to sort or re-check the board.
+name: agent-kanban
+description: Decide which Kanban column a thread's card belongs in (Backlog, In progress, Review, Done) and move it with agent_kanban_move or `bb agent-kanban move`. Use whenever your task changes state, at the end of a turn that finished, blocked or handed work back to the user, and when asked to sort or re-check the board.
 ---
 
 # Kanban board
@@ -11,9 +11,9 @@ Backlog. Keep your own card honest: the user plans the day from this board.
 
 ## How to move a card
 
-- Tool: `kanban_move` with `column` and, for another thread, `threadId`.
+- Tool: `agent_kanban_move` with `column` and, for another thread, `threadId`.
 - CLI (works in any session, including ones started before the plugin):
-  `bb kanban move <backlog|in_progress|review|done> [--thread thr_…]`.
+  `bb agent-kanban move <backlog|in_progress|review|done> [--thread thr_…]`.
   Without `--thread` it moves the calling thread.
 
 Move once per change of state, not on every turn. Moving is only a label: it
@@ -54,7 +54,7 @@ backlog means "not started".
 
 ## Sorting many threads
 
-When asked to sort or re-check the board, start with `bb kanban board` (current
+When asked to sort or re-check the board, start with `bb agent-kanban board` (current
 columns, newest first; `--project proj_…` for another project), then read each thread's end before
 judging: `bb thread log <id> --limit 1` (last user message and your answer) and
 `bb thread history <id> --json` (all user prompts). Decide by the rules above,
