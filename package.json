@@ -1,7 +1,7 @@
 {
   "name": "bb-plugin-agent-kanban",
-  "version": "0.1.1",
-  "description": "Kanban board of your bb threads: agents move their own card from Backlog to Done as the work moves.",
+  "version": "0.2.0",
+  "description": "Kanban board of your bb threads: each card says what happens next and whose move it is; agents keep it current.",
   "keywords": [
     "bb-plugin",
     "kanban",
@@ -23,7 +23,7 @@
   },
   "bb": {
     "name": "Agent Kanban",
-    "description": "See every thread as a card in Backlog, In progress, Review or Done, while agents move their own card as the work moves.",
+    "description": "See every thread as a card that says what happens next and whose move it is, while agents move their own card.",
     "branding": {
       "icon": "./assets/icon.svg",
       "experimental_icons": {
@@ -72,5 +72,8 @@
     "sonner": "^1.7.4",
     "tailwind-merge": "^3.7.0",
     "vaul": "^1.1.2"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --no-warnings --test columns.test.ts"
   }
 }

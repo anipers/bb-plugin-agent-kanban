@@ -11,13 +11,39 @@ Backlog. Keep your own card honest: the user plans the day from this board.
 
 ## How to move a card
 
-- Tool: `agent_kanban_move` with `column` and, for another thread, `threadId`.
+- Tool: `agent_kanban_move` with `column`, `note`, `waitingOn` and, for another
+  thread, `threadId`.
 - CLI (works in any session, including ones started before the plugin):
-  `bb agent-kanban move <backlog|in_progress|review|done> [--thread thr_…]`.
+  `bb agent-kanban move <backlog|in_progress|review|done> --note "…" --waiting-on <you|agent|external> [--thread thr_…]`.
   Without `--thread` it moves the calling thread.
 
-Move once per change of state, not on every turn. Moving is only a label: it
-never stops, archives or deploys anything.
+**Always give a note and waitingOn** (except for done, where a note is optional).
+The thread title is often just the first message, so the note is what the user
+reads on the card. Write one line, in the user's language, up to 140
+characters, saying what happens next and on whom it waits:
+
+- `review`, `you`: "Ready: check the new banner on dev" / "Waiting: your OK to deploy to production"
+- `in_progress`, `external`: "Waiting for the data owner's OK to load the data"
+- `in_progress`, `agent`: "Writing the migration; tests next"
+- `backlog`, `you`: "Plan ready, waiting for your go-ahead"
+
+`waitingOn`: `you` = the user has the next move; `agent` = an agent is on it;
+`external` = someone or something outside (a colleague, a key, a payment, a deploy).
+A move without a note clears the previous note, so never move silently.
+
+Move at the end of a turn in which the state of your task changed, not on every
+turn. Moving is only a label: it never stops, archives or deploys anything.
+
+## What the board does by itself
+
+- When a turn starts on a Backlog or Review card, the board moves it to
+  In progress (waiting on the agent) and drops the old note. You do not need to
+  move it there yourself at the start; move it when the turn ends.
+- When a thread fails, its card goes to Review with a "Failed" mark.
+- After every turn the card stores a short preview of your last reply; the
+  board shows it when there is no note.
+- Done cards are never reopened automatically: if a finished task really
+  restarts, move the card yourself.
 
 ## Which column
 
@@ -59,4 +85,5 @@ columns, newest first; `--project proj_…` for another project), then read each
 judging: `bb thread log <id> --limit 1` (last user message and your answer) and
 `bb thread history <id> --json` (all user prompts). Decide by the rules above,
 show the user the proposed columns grouped by column, and move cards only after
-their OK.
+their OK. Give every moved card a note and waitingOn from what you read in its
+thread, so the board explains each card.
