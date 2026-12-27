@@ -4,13 +4,14 @@
 // who has the move": the agent's note (or its last reply), a badge for whose
 // move it is, attention marks, and sub-threads folded inside the parent.
 // Drag a card to move it; click it to open the thread.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { DragEvent, MouseEvent, ReactNode } from "react";
 import {
   definePluginApp,
   experimental_useSidebarThreads,
   useBbContext,
   useBbNavigate,
+  useComposer,
   useRealtime,
   useRpc,
   useSdk,
@@ -27,6 +28,7 @@ import {
   type ColumnId,
 } from "./columns";
 import type { rpcContract } from "./server";
+import { projectFor, projectSelection } from "./project";
 import { cn } from "@/lib/utils";
 
 const EMPTY_CARD: Card = parseCard(null);
@@ -325,12 +327,30 @@ function groupByRoot(threads: PluginSidebarThread[]) {
   return { roots, subThreads };
 }
 
+const selection = projectSelection();
+
+// Remember the source before opening the panel. Its own route often has no projectId.
+function FollowProject() {
+  const { projectId, threadId } = useBbContext();
+  useLayoutEffect(() => selection.pick(projectId), [projectId, threadId]);
+  return null;
+}
+
+// Changing the New thread picker does not necessarily change the route.
+function FollowDraftProject() {
+  const { scope } = useComposer();
+  const { threadId } = useBbContext();
+  const projectId = scope.kind === "new-thread" && !threadId ? scope.projectId : null;
+  useLayoutEffect(() => selection.pick(projectId), [projectId]);
+  return null;
+}
+
 function Board() {
   const ctx = useBbContext();
   const { status, threads, projects: unordered } = experimental_useSidebarThreads();
   const { projects, refresh: refreshOrder } = useSidebarProjectOrder(unordered);
-  const [picked, setPicked] = useState<string | null>(null);
-  const projectId = picked ?? ctx.projectId ?? projects[0]?.id ?? null;
+  const remembered = useSyncExternalStore(selection.subscribe, selection.read);
+  const projectId = projectFor(projects, remembered, ctx.projectId);
   const visible = useMemo(
     () => threads.filter((t) => t.projectId === projectId && !t.isHidden && !t.isArchived),
     [threads, projectId],
@@ -357,7 +377,7 @@ function Board() {
         Project
         <select
           value={projectId ?? ""}
-          onChange={(e) => setPicked(e.target.value)}
+          onChange={(e) => selection.pick(e.target.value)}
           onPointerDown={refreshOrder}
           onFocus={refreshOrder}
           className="rounded-md border border-input bg-background px-2 py-1 text-foreground"
@@ -436,6 +456,12 @@ function Board() {
 }
 
 export default definePluginApp((app) => {
+  app.slots.experimental_appOverlay({ id: "follow-project", component: FollowProject });
+  app.composer.customize({
+    id: "follow-draft",
+    scopes: ["new-thread"],
+    banners: [{ id: "project", chrome: "bare", component: FollowDraftProject }],
+  });
   app.slots.navPanel({
     id: "board",
     title: "Board",

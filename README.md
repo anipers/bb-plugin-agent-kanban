@@ -23,6 +23,9 @@ bb plugin install git:https://github.com/anipers/bb-plugin-agent-kanban
 Open **Board** in the left sidebar. Existing threads start in Backlog with a preview of their last reply;
 new agent sessions start moving their cards right away.
 
+Board opens on the project of the thread or new draft you came from. Each window remembers
+its own choice. You can still pick another project at the top of the board.
+
 ## The columns
 
 | Column | When | Moved by |

@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { columnOf, isOlderDone, isStale, parseCard, toPreview } from "./columns.ts";
+import { projectFor, projectSelection } from "./project.ts";
 
 const DAY = 86_400_000;
 
@@ -51,4 +52,25 @@ test("isOlderDone hides Done cards quiet for more than 7 days", () => {
   assert.equal(isOlderDone("done", now - 8 * DAY, null, now), true);
   assert.equal(isOlderDone("done", now - 8 * DAY, now - DAY, now), false);
   assert.equal(isOlderDone("in_progress", now - 80 * DAY, null, now), false);
+});
+
+test("opening Board with a project-less route keeps each window's last project", () => {
+  const projects = [{ id: "a" }, { id: "b" }];
+  const first = projectSelection();
+  const second = projectSelection();
+  first.pick("b");
+  second.pick("a");
+  first.pick(null);
+  assert.equal(projectFor(projects, first.read(), null), "b");
+  assert.equal(projectFor(projects, second.read(), null), "a");
+  first.pick("a");
+  assert.equal(projectFor([...projects].reverse(), first.read()), "a");
+});
+
+test("project selection handles late loading, removed projects and a cold start", () => {
+  assert.equal(projectFor([], "a"), null);
+  const projects = [{ id: "a" }, { id: "b" }];
+  assert.equal(projectFor(projects, "removed", "b"), "b");
+  assert.equal(projectFor(projects, "removed"), "a");
+  assert.equal(projectFor(projects, null), "a");
 });
