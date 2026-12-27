@@ -16,7 +16,7 @@ import {
   useRpc,
   useSdk,
 } from "@get-bb/plugin-sdk/app";
-import type { PluginSidebarProject, PluginSidebarThread } from "@get-bb/plugin-sdk/app";
+import type { PluginSidebarProject, PluginSidebarThread, PluginThreadListProps } from "@get-bb/plugin-sdk/app";
 import {
   CHANGED,
   COLUMNS,
@@ -28,6 +28,7 @@ import {
   type ColumnId,
 } from "./columns";
 import type { rpcContract } from "./server";
+import { ColumnList, offerSidebar, SidebarSettings } from "./sidebar";
 import { projectFor, projectSelection } from "./project";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +37,7 @@ const EMPTY_CARD: Card = parseCard(null);
 /** Card records for the given threads, read in batches of 200 (the API limit). */
 function useCards(threadIds: readonly string[]) {
   const sdk = useSdk();
+  const rpc = useRpc<typeof rpcContract>();
   const [cards, setCards] = useState<Map<string, Card>>(new Map());
   // Sorted, so threads reshuffling by activity do not refetch every card.
   const key = [...threadIds].sort().join(",");
@@ -60,7 +62,6 @@ function useCards(threadIds: readonly string[]) {
   const move = useCallback(
     async (threadId: string, column: ColumnId) => {
       const movedAt = Date.now();
-      const clear = column === "done" ? ["note", "waitingOn", "failed"] : ["failed"];
       latest.current += 1; // a refetch already in flight must not overwrite this move
       setCards((prev) => {
         const card = { ...(prev.get(threadId) ?? EMPTY_CARD), column, movedAt, failed: false };
@@ -68,12 +69,12 @@ function useCards(threadIds: readonly string[]) {
         return new Map(prev).set(threadId, card);
       });
       try {
-        await sdk.threads.updatePluginMetadata({ threadId, set: { column, movedAt }, remove: clear });
-      } finally {
-        void refetch(); // the server's truth: confirms the move, or rolls it back
+        await rpc.call("moveCard", { threadId, column });
+      } catch {
+        void refetch(); // roll back a failed drag, successful writes publish CHANGED
       }
     },
-    [sdk, refetch],
+    [rpc, refetch],
   );
   return { cards, move };
 }
@@ -345,7 +346,7 @@ function FollowDraftProject() {
   return null;
 }
 
-function Board() {
+function useProjectCards() {
   const ctx = useBbContext();
   const { status, threads, projects: unordered } = experimental_useSidebarThreads();
   const { projects, refresh: refreshOrder } = useSidebarProjectOrder(unordered);
@@ -356,10 +357,32 @@ function Board() {
     [threads, projectId],
   );
   const { roots, subThreads } = useMemo(() => groupByRoot(visible), [visible]);
-  const ids = useMemo(() => roots.map((t) => t.id), [roots]);
   // Sub-threads' records too: a failed sub-thread shows on its parent card.
   const allIds = useMemo(() => visible.map((t) => t.id), [visible]);
   const { cards, move } = useCards(allIds);
+  return { status, projects, projectId, refreshOrder, cards, move, roots, subThreads };
+}
+
+function Sidebar({ activeThreadId, onNavigate }: PluginThreadListProps) {
+  const { projects, projectId, refreshOrder, cards, roots, subThreads } = useProjectCards();
+  const sorted = useMemo(() => [...roots].sort((a, b) =>
+    Number(b.isPinned) - Number(a.isPinned) || b.updatedAt - a.updatedAt), [roots]);
+  return (
+    <div className="min-w-0 px-1">
+      <select aria-label="Project" value={projectId ?? ""} onChange={event => selection.pick(event.target.value)}
+        onPointerDown={refreshOrder} onFocus={refreshOrder}
+        className="w-full rounded-md border border-input bg-background px-2 py-1 text-sm">
+        {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+      </select>
+      <ColumnList key={projectId} roots={sorted} subThreads={subThreads} cards={cards}
+        activeThreadId={activeThreadId} onNavigate={onNavigate} />
+    </div>
+  );
+}
+
+function Board() {
+  const { status, projects, projectId, refreshOrder, cards, move, roots, subThreads } = useProjectCards();
+  const ids = useMemo(() => roots.map((t) => t.id), [roots]);
   const [over, setOver] = useState<ColumnId | null>(null);
   const [showOlderDone, setShowOlderDone] = useState(false);
   const now = Date.now();
@@ -462,6 +485,15 @@ export default definePluginApp((app) => {
     scopes: ["new-thread"],
     banners: [{ id: "project", chrome: "bare", component: FollowDraftProject }],
   });
+  app.slots.settingsSection({ id: "sidebar", title: "Sidebar", component: SidebarSettings });
+  if (offerSidebar()) {
+    app.slots.experimental_threadList({
+      id: "columns",
+      title: "Kanban",
+      description: "Filter project threads by board column",
+      component: Sidebar,
+    });
+  }
   app.slots.navPanel({
     id: "board",
     title: "Board",

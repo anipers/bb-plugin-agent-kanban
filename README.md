@@ -26,6 +26,17 @@ new agent sessions start moving their cards right away.
 Board opens on the project of the thread or new draft you came from. Each window remembers
 its own choice. You can still pick another project at the top of the board.
 
+## Optional sidebar
+
+Open the Agent Kanban plugin settings and enable **Offer a Kanban thread list on this device**.
+Reload the window and choose **Kanban** as the thread list in **Settings → Appearance**.
+BB may pick it on reload if you use Automatic. The plugin never writes your provider setting.
+
+Pick a project, then use **All**, **Backlog**, **In progress**, **Review** or **Done**.
+The board and list share the project selection and the same cards. A tab only filters
+the list. Click a row to open the thread, or use its context menu. To return to the
+usual sidebar, choose **Thread list** in Appearance.
+
 ## The columns
 
 | Column | When | Moved by |

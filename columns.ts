@@ -91,3 +91,12 @@ export function isOlderDone(column: ColumnId, updatedAt: number, movedAt: number
 export function daysSince(ts: number, now: number): number {
   return Math.floor((now - ts) / DAY);
 }
+
+/** One root per card, in the order supplied by the sidebar. */
+export function groupCards<T extends { id: string }>(roots: T[], cards: ReadonlyMap<string, Pick<Card, "column">>) {
+  const groups: Record<"all" | ColumnId, T[]> = {
+    all: roots, backlog: [], in_progress: [], review: [], done: [],
+  };
+  for (const root of roots) groups[cards.get(root.id)?.column ?? "backlog"].push(root);
+  return groups;
+}

@@ -1,7 +1,7 @@
 // Run: npm test  (node --experimental-strip-types --test)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { columnOf, isOlderDone, isStale, parseCard, toPreview } from "./columns.ts";
+import { columnOf, groupCards, isOlderDone, isStale, parseCard, toPreview } from "./columns.ts";
 import { projectFor, projectSelection } from "./project.ts";
 
 const DAY = 86_400_000;
@@ -73,4 +73,23 @@ test("project selection handles late loading, removed projects and a cold start"
   assert.equal(projectFor(projects, "removed", "b"), "b");
   assert.equal(projectFor(projects, "removed"), "a");
   assert.equal(projectFor(projects, null), "a");
+});
+
+test("filtering preserves order, includes unassigned roots in Backlog and follows moves", () => {
+  const roots = [{ id: "inbox" }, { id: "first" }, { id: "second" }];
+  const cards = new Map([
+    ["first", { column: "review" as const }],
+    ["second", { column: "review" as const }],
+    ["child", { column: "done" as const }],
+  ]);
+  const before = groupCards(roots, cards);
+  assert.deepEqual(before.all, roots);
+  assert.deepEqual(before.backlog, [roots[0]]);
+  assert.deepEqual(before.review, roots.slice(1));
+  assert.deepEqual(before.done, []);
+  cards.set("first", { column: "done" });
+  const after = groupCards(roots, cards);
+  assert.deepEqual(after.review, [roots[2]]);
+  assert.deepEqual(after.done, [roots[1]]);
+  assert.deepEqual(after.in_progress, []);
 });
