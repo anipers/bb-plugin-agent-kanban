@@ -33,6 +33,10 @@ const waitingOnSchema = z
   .describe('Who has the next move: "you" = the user, "agent" = an agent, "external" = someone outside (a colleague, a key, a payment).');
 
 export const rpcContract = defineRpcContract({
+  moveCard: {
+    input: z.object({ threadId: threadIdSchema, column: z.enum(columnIds) }),
+    output: z.null(),
+  },
   /** Project ids in the user's sidebar order (the Thread list plugin's sectionOrder). */
   projectOrder: {
     input: z.null(),
@@ -47,6 +51,13 @@ const threadListPreferences = z.looseObject({
 
 export default async function plugin(bb: BbPluginApi) {
   bb.rpc.register(rpcContract, {
+    // Use the same change notification for drag-and-drop and agent moves so
+    // other windows and the sidebar can refresh without polling.
+    async moveCard({ threadId, column }) {
+      const clear = column === "done" ? ["note", "waitingOn", "failed"] : ["failed"];
+      await patch(threadId, { column, movedAt: Date.now() }, clear);
+      return null;
+    },
     async projectOrder() {
       try {
         const { preferences } = await bb.sdk.plugins.callRpc({
